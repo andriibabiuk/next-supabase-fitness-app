@@ -9,11 +9,27 @@ import {
 import { SignIn, SignUp } from '@clerk/nextjs';
 import { ArrowDownToLine } from 'lucide-react';
 import { useSearchParams } from 'next/navigation';
-import { useState } from 'react';
+import { Suspense, useState } from 'react';
+
+function AuthForm() {
+	const form = useSearchParams().get('form');
+	return form === 'sign-up' ? (
+		<SignUp
+			routing='hash'
+			signInUrl='/?form=sign-in'
+			fallbackRedirectUrl={'/account'}
+		/>
+	) : (
+		<SignIn
+			routing='hash'
+			signUpUrl='/?form=sign-up'
+			fallbackRedirectUrl={'/account'}
+		/>
+	);
+}
+
 function Homepage() {
 	const [openSheet, setOpenSheet] = useState(false);
-	const queryStrings = useSearchParams();
-	const form = queryStrings.get('form');
 	return (
 		<div className='home-parent py-10 px-20'>
 			<div className='flex justify-between items-center'>
@@ -46,19 +62,9 @@ function Homepage() {
 					<SheetHeader>
 						<SheetTitle></SheetTitle>
 					</SheetHeader>
-					{form === 'sign-up' ? (
-						<SignUp
-							routing='hash'
-							signInUrl='/?form=sign-in'
-							fallbackRedirectUrl={'/account'}
-						/>
-					) : (
-						<SignIn
-							routing='hash'
-							signUpUrl='/?form=sign-up'
-							fallbackRedirectUrl={'/account'}
-						/>
-					)}
+					<Suspense>
+						<AuthForm />
+					</Suspense>
 				</SheetContent>
 			</Sheet>
 		</div>

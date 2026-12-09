@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<'/'>) {
 	return (
-		<ClerkProvider>
+		<ClerkProvider afterSignOutUrl='/'>
 			<html lang='en' className={cn('font-sans', montserrat.variable)}>
 				<body>{children}</body>
 			</html>
