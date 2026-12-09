@@ -132,3 +132,19 @@
 	min-height: 100vh;
 	background-image: linear-gradient(to right, #868f96 0%, #596164 100%);
 }
+.cl-cardBox {
+	box-shadow: none;
+}
+
+.auth-parent input {
+	height: 40px !important;
+	border: 1px solid #ccc !important;
+	border-radius: 2px !important;
+	box-shadow: none !important;
+}
+.cl-formButtonPrimary {
+	height: 40px !important;
+	border-radius: 2px !important;
+	box-shadow: none !important;
+	background-color: black !important;
+}

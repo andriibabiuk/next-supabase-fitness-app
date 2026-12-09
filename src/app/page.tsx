@@ -1,6 +1,19 @@
+'use client';
 import { Button } from '@/components/ui/button';
+import {
+	Sheet,
+	SheetContent,
+	SheetHeader,
+	SheetTitle,
+} from '@/components/ui/sheet';
+import { SignIn, SignUp } from '@clerk/nextjs';
 import { ArrowDownToLine } from 'lucide-react';
+import { useSearchParams } from 'next/navigation';
+import { useState } from 'react';
 function Homepage() {
+	const [openSheet, setOpenSheet] = useState(false);
+	const queryStrings = useSearchParams();
+	const form = queryStrings.get('form');
 	return (
 		<div className='home-parent py-10 px-20'>
 			<div className='flex justify-between items-center'>
@@ -8,7 +21,9 @@ function Homepage() {
 					<b>Fit App</b>
 				</h1>
 
-				<Button variant={'outline'}>Sign-in</Button>
+				<Button onClick={() => setOpenSheet(true)} variant={'outline'}>
+					Sign-in
+				</Button>
 			</div>
 			<div className='flex flex-col justify-center items-center h-[80vh] gap-7 mt-20'>
 				<h1 className='text-6xl font-bold text-center'>
@@ -26,6 +41,26 @@ function Homepage() {
 					className='animate-bounce cursor-pointer mt-20'
 				/>
 			</div>
+			<Sheet open={openSheet} onOpenChange={setOpenSheet}>
+				<SheetContent className='lg:min-w-125 flex items-center justify-center min-h-screen auth-parent'>
+					<SheetHeader>
+						<SheetTitle></SheetTitle>
+					</SheetHeader>
+					{form === 'sign-up' ? (
+						<SignUp
+							routing='hash'
+							signInUrl='/?form=sign-in'
+							fallbackRedirectUrl={'/account'}
+						/>
+					) : (
+						<SignIn
+							routing='hash'
+							signUpUrl='/?form=sign-up'
+							fallbackRedirectUrl={'/account'}
+						/>
+					)}
+				</SheetContent>
+			</Sheet>
 		</div>
 	);
 }
