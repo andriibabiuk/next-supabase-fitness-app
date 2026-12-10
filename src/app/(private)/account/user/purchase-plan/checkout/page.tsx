@@ -1,4 +1,6 @@
 'use client';
+import { getStripePaymentIntent } from '@/actions/payments';
+import { createNewSubscription } from '@/actions/subscriptions';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import PageTitle from '@/components/ui/page-title';
@@ -10,12 +12,29 @@ import dayjs from 'dayjs';
 import { CalendarDays, ShoppingCart } from 'lucide-react';
 import Link from 'next/link';
 import React, { useMemo } from 'react';
+import toast from 'react-hot-toast';
+import { Elements } from '@stripe/react-stripe-js';
+import { loadStripe } from '@stripe/stripe-js';
+import CheckoutForm from './_components/checkout-form';
+import usersGlobalStore, {
+	IUsersGlobalStore,
+} from '@/global-store/users-store';
+import { useRouter } from 'next/navigation';
+
+const stripePromise = loadStripe(
+	process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY || '',
+);
 
 function ChecoutPage() {
 	const { selectedPaymentPlan } = plansGlobalStore() as IPlansGlobalStore;
 	const [startDate, setStartDate] = React.useState(
 		dayjs().format('YYYY-MM-DD'),
 	);
+	const [loading, setLoading] = React.useState(false);
+	const [clientSecret, setClientSecret] = React.useState<string | null>(null);
+	const [showCheckoutForm, setShowCheckoutForm] = React.useState(false);
+	const { user } = usersGlobalStore() as IUsersGlobalStore;
+	const router = useRouter();
 
 	const renderProperty = (key: string, value: any) => {
 		try {
@@ -35,6 +54,55 @@ function ChecoutPage() {
 			.add(selectedPaymentPlan?.paymentPlan?.duration, 'day')
 			.format('YYYY-MM-DD');
 	}, [startDate]);
+
+	const paymentIntentHandler = async () => {
+		try {
+			setLoading(true);
+			const response = await getStripePaymentIntent(
+				selectedPaymentPlan?.paymentPlan?.price,
+			);
+			if (response.success) {
+				setClientSecret(response.data ?? null);
+				setShowCheckoutForm(true);
+			} else {
+				throw new Error(response.message);
+			}
+		} catch (error) {
+			toast.error('Payment Failed');
+		} finally {
+			setLoading(false);
+		}
+	};
+
+	const options = {
+		clientSecret: clientSecret!,
+	};
+
+	const onPaymentSuccess = async (paymentId: string) => {
+		try {
+			const payload = {
+				user_id: user?.id,
+				plan_id: selectedPaymentPlan?.mainPlan?.id,
+				start_date: startDate,
+				end_date: endDate,
+				payment_id: paymentId,
+				amount: Number(selectedPaymentPlan?.paymentPlan?.price),
+				total_duration: Number(selectedPaymentPlan?.paymentPlan?.duration),
+				is_active: true,
+			};
+			const response = await createNewSubscription(payload);
+			if (response.success) {
+				toast.success(
+					'Congratulations! Your payment was successful , Your subscription has been activated',
+				);
+				router.push('/account/user/subscriptions');
+			} else {
+				throw new Error(response.message);
+			}
+		} catch (error) {
+			toast.error('An error occurred while processing your payment');
+		}
+	};
 
 	return (
 		<div>
@@ -92,8 +160,10 @@ function ChecoutPage() {
 						<Button
 							size='lg'
 							className='mt-5 h-11 w-full bg-emerald-600 font-semibold text-white hover:bg-emerald-500'
+							onClick={paymentIntentHandler}
+							disabled={loading}
 						>
-							Pay Now
+							{loading ? 'Preparing payment...' : 'Pay Now'}
 						</Button>
 					</div>
 				</div>
@@ -111,6 +181,16 @@ function ChecoutPage() {
 						View Plans
 					</Button>
 				</div>
+			)}
+
+			{showCheckoutForm && clientSecret && (
+				<Elements stripe={stripePromise} options={options}>
+					<CheckoutForm
+						showCheckoutForm={showCheckoutForm}
+						setShowCheckoutForm={setShowCheckoutForm}
+						onPaymentSuccess={onPaymentSuccess}
+					/>
+				</Elements>
 			)}
 		</div>
 	);
