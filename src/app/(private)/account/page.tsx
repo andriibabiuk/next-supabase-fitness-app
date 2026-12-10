@@ -1,5 +1,4 @@
-import { getCurrentUserFromSupabase } from '@/actions/users';
-import { UserButton } from '@clerk/nextjs';
+import ClientUserButton from '@/components/client-user-button';
 import { currentUser } from '@clerk/nextjs/server';
 import { Suspense } from 'react';
 
@@ -9,11 +8,9 @@ async function AccountDetails() {
 	const name = [user?.firstName, user?.lastName].filter(Boolean).join(' ');
 	const email = user?.primaryEmailAddress?.emailAddress;
 	const clerkUserId = user?.id;
-	const response = await getCurrentUserFromSupabase();
-	console.log(response);
 	return (
 		<>
-			<UserButton />
+			<ClientUserButton />
 
 			<h1>Clerk User Name : {name || '—'}</h1>
 			<h1>Clerk User Email : {email ?? '—'}</h1>
