@@ -1,3 +1,4 @@
+import { Button } from '@/components/ui/button';
 import {
 	Sheet,
 	SheetContent,
@@ -5,10 +6,10 @@ import {
 	SheetTitle,
 } from '@/components/ui/sheet';
 import { IUser } from '@/interfaces';
-import { Heart, Home, List, ShieldCheck, User2 } from 'lucide-react';
+import { SignOutButton } from '@clerk/nextjs';
+import { Heart, Home, List, LogOut, ShieldCheck, User2 } from 'lucide-react';
 import { usePathname, useRouter } from 'next/navigation';
 import React from 'react';
-
 interface IMenuItemsProps {
 	user: IUser;
 	openMenuItems: boolean;
@@ -89,6 +90,11 @@ function MenuItems({ user, openMenuItems, setOpenMenuItems }: IMenuItemsProps) {
 							<span className='text-sm'>{item.name}</span>
 						</div>
 					))}
+					<SignOutButton>
+						<Button>
+							<LogOut size={iconSize} /> Sign Out
+						</Button>
+					</SignOutButton>
 				</div>
 			</SheetContent>
 		</Sheet>

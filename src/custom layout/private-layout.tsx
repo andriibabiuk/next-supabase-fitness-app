@@ -1,12 +1,14 @@
 import { getCurrentUserFromSupabase } from '@/actions/users';
 import Spinner from '@/components/ui/spinner';
-import { IUser } from '@/interfaces';
+import usersGlobalStore, {
+	IUsersGlobalStore,
+} from '@/global-store/users-store';
 import React, { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import Header from './header';
 
 function PrivateLayout({ children }: { children: React.ReactNode }) {
-	const [user, setUser] = useState<IUser | null>(null);
+	const { user, setUser } = usersGlobalStore() as IUsersGlobalStore;
 
 	const [loading, setLoading] = useState<boolean>(false);
 	const [error, setError] = useState<string | null>(null);
@@ -35,7 +37,7 @@ function PrivateLayout({ children }: { children: React.ReactNode }) {
 	if (loading) {
 		return <Spinner parentHeight={'100vh'} />;
 	}
-	if ( error) {
+	if (error) {
 		return <div className='p-5'>Error: {error}</div>;
 	}
 	return (
