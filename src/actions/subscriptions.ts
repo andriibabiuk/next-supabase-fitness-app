@@ -12,6 +12,11 @@ export const createNewSubscription = async (payload: any) => {
       throw new Error(error.message);
     }
 
+    await supabase
+      .from("user_profiles")
+      .update({ is_customer: true })
+      .eq("id", payload.user_id);
+
     return {
       success: true,
       data,
