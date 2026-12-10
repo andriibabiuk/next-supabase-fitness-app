@@ -130,7 +130,10 @@
 
 .home-parent {
 	min-height: 100vh;
-	background-image: linear-gradient(to right, #868f96 0%, #596164 100%);
+	background-color: #0a0d0c;
+	background-image:
+		radial-gradient(ellipse 80% 50% at 50% -10%, rgb(16 185 129 / 0.22), transparent 70%),
+		radial-gradient(ellipse 60% 40% at 100% 60%, rgb(16 185 129 / 0.08), transparent 70%);
 }
 .cl-cardBox {
 	box-shadow: none;
