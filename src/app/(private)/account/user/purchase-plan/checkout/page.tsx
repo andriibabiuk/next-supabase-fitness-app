@@ -1,6 +1,9 @@
 'use client';
 import { getStripePaymentIntent } from '@/actions/payments';
-import { createNewSubscription } from '@/actions/subscriptions';
+import {
+	createNewSubscription,
+	getCurrentUserActiveSubscription,
+} from '@/actions/subscriptions';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import PageTitle from '@/components/ui/page-title';
@@ -33,7 +36,8 @@ function ChecoutPage() {
 	const [loading, setLoading] = React.useState(false);
 	const [clientSecret, setClientSecret] = React.useState<string | null>(null);
 	const [showCheckoutForm, setShowCheckoutForm] = React.useState(false);
-	const { user } = usersGlobalStore() as IUsersGlobalStore;
+	const { user, setCurrentSubscription } =
+		usersGlobalStore() as IUsersGlobalStore;
 	const router = useRouter();
 
 	const renderProperty = (key: string, value: any) => {
@@ -92,6 +96,12 @@ function ChecoutPage() {
 			};
 			const response = await createNewSubscription(payload);
 			if (response.success) {
+				const subsResponse: any = await getCurrentUserActiveSubscription(
+					user?.id!,
+				);
+				if (subsResponse.success) {
+					setCurrentSubscription(subsResponse.data);
+				}
 				toast.success(
 					'Congratulations! Your payment was successful , Your subscription has been activated',
 				);

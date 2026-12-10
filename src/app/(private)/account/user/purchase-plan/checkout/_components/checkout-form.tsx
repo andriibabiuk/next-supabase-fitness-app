@@ -63,7 +63,7 @@ function CheckoutForm({
 
 	return (
 		<Dialog open={showCheckoutForm} onOpenChange={setShowCheckoutForm}>
-			<DialogContent className='max-h-[85vh] overflow-x-hidden overflow-y-auto sm:max-w-[525px]'>
+			<DialogContent className='max-h-[85vh] overflow-x-hidden overflow-y-auto sm:max-w-131.25'>
 				<DialogHeader>
 					<DialogTitle>Complete Payment</DialogTitle>
 					<DialogDescription>
