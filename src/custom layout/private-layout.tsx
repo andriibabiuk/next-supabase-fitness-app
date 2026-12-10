@@ -1,12 +1,17 @@
-import React, { useEffect, useState } from 'react';
-import Header from './header';
-import toast from 'react-hot-toast';
 import { getCurrentUserFromSupabase } from '@/actions/users';
+import Spinner from '@/components/ui/spinner';
 import { IUser } from '@/interfaces';
+import React, { useEffect, useState } from 'react';
+import toast from 'react-hot-toast';
+import Header from './header';
 
 function PrivateLayout({ children }: { children: React.ReactNode }) {
 	const [user, setUser] = useState<IUser | null>(null);
+
+	const [loading, setLoading] = useState<boolean>(false);
+	const [error, setError] = useState<string | null>(null);
 	const fetchUser = async () => {
+		setLoading(true);
 		try {
 			const response: any = await getCurrentUserFromSupabase();
 			if (!response.success) {
@@ -15,17 +20,28 @@ function PrivateLayout({ children }: { children: React.ReactNode }) {
 				setUser(response.data);
 			}
 		} catch (error: any) {
-			toast.error(error.message || 'An error occurred while fetching user data');
+			setError(error.message || 'An error occurred while fetching user data');
+			toast.error(
+				error.message || 'An error occurred while fetching user data',
+			);
+		} finally {
+			setLoading(false);
 		}
 	};
 
 	useEffect(() => {
 		fetchUser();
 	}, []);
+	if (loading) {
+		return <Spinner parentHeight={'100vh'} />;
+	}
+	if ( error) {
+		return <div className='p-5'>Error: {error}</div>;
+	}
 	return (
 		<div>
 			<Header user={user} />
-			{children}
+			<div className='p-5'>{children}</div>
 		</div>
 	);
 }
