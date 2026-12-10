@@ -7,6 +7,7 @@ import usersGlobalStore, {
 import dayjs from 'dayjs';
 import { BadgeCheck, Sparkles } from 'lucide-react';
 import Link from 'next/link';
+import AdminDashboard from './_components/admin-dashboard';
 
 function AccountPage() {
 	const { user, currentSubscription } =
@@ -25,6 +26,15 @@ function AccountPage() {
 				0,
 			)
 		: 0;
+
+	if (user?.is_admin) {
+		return (
+			<div className='flex flex-col gap-7'>
+				<PageTitle title={`Welcome, ${user?.name}`} />
+				<AdminDashboard />
+			</div>
+		);
+	}
 
 	return (
 		<div>
